@@ -1,0 +1,47 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+
+# Virtual environment
+venv/
+query_env/
+.env/
+env/
+
+# Environment variables
+*.env
+
+# VSCode settings
+.vscode/
+
+# Python egg metadata
+*.egg-info/
+dist/
+build/
+
+# SQLite database
+*.db
+*.sqlite3
+
+# Alembic
+alembic/versions/*.pyc
+
+# Cache
+logs/
+*.log
+.cache/
+pytest_cache/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# PyCharm
+.idea/
+
+# Local configs
+*.local
+
+notes.txt
