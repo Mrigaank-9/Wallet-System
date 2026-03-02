@@ -19,5 +19,15 @@ class AddUserResponse(BaseModel):
     created_at: datetime
     message: str = "User Created"
     
-    class Config: 
-        orm_mode = True
+    model_config = {
+        "from_attributes": True,
+        "extra": "ignore",
+    }
+    
+    
+class removeUserRequest(BaseModel):
+    user_id: UUID
+    
+class removeUserResponse(BaseModel):
+    user_id: UUID
+    message: str = "User Deleted"
