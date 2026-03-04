@@ -22,6 +22,7 @@ class TransactionRepo(BaseRepo):
             raise ValueError("Transaction Not Defined")
         
         data = asdict(transaction)
+        data['state'] = data['state'].value
         data = {k: v for k, v in data.items() if v is not None}
         if not data:
             raise ValueError("Transaction Not Defined")

@@ -3,4 +3,6 @@ class IdempotencyConflictException(Exception):
 
 
 class IdempotencyAlreadyProcessed(Exception):
-    pass
+    def __init__(self, response: str):
+        self.response = response
+        super().__init__(self)

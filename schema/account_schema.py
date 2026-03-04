@@ -6,6 +6,7 @@ from model.account import AccountStatus
 
 class AddAccountRequest(BaseModel):
     currency: str 
+    initial_amount: int
     
 class AddAccountResponse(BaseModel):
     account_number: str 
@@ -25,12 +26,12 @@ class GetAccountByAccountIdequest(BaseModel):
     account_id: uuid.UUID 
     
 class GetAccountResponse(BaseModel):
-    account_id: str 
+    account_id: uuid.UUID 
     account_number: str 
     currency: str 
-    state: AccountStatus
+    status: AccountStatus
     
     model_config = {
-        "from_attribute": True, 
+        "from_attributes": True,
         "extra": "ignore",
     }

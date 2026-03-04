@@ -10,7 +10,7 @@ class AddUserRequest(BaseModel):
     email: EmailStr 
     first_name: str = Field(...,  min_length=1)
     last_name: str = Field(...,  min_length=1)
-    address: Optional[str]
+    address: Optional[str] = None
 
 class AddUserResponse(BaseModel):
     user_id : UUID 
@@ -25,9 +25,9 @@ class AddUserResponse(BaseModel):
     }
     
     
-class removeUserRequest(BaseModel):
+class RemoveUserRequest(BaseModel):
     user_id: UUID
     
-class removeUserResponse(BaseModel):
+class RemoveUserResponse(BaseModel):
     user_id: UUID
     message: str = "User Deleted"

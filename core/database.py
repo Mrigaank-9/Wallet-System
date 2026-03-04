@@ -16,7 +16,7 @@ engine = create_async_engine(
                     URI, 
                     pool_pre_ping=True,
                     pool_size = 20, 
-                    max_over_flow = 10,
+                    max_overflow=10,
                 )
 
 # Async Session

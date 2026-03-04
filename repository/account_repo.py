@@ -38,6 +38,7 @@ class AccountRepo(BaseRepo):
             raise ValueError("Account details not Provided")
         data = asdict(account)
         data = {k: v for k, v in data.items() if v is not None}
+        data['status'] = data['status'].value
         if not data: 
             raise ValueError("Account details not Provided")
         columns = ", ".join(list(data.keys()))
@@ -56,7 +57,7 @@ class AccountRepo(BaseRepo):
         query = text(f"""
                 SELECT * 
                 FROM {self.table}
-                WHERE account_name = :account_name 
+                WHERE account_number = :account_name 
                 AND user_id = :user_id
             """)
         result = await conn.execute(query, params={

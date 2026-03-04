@@ -61,30 +61,22 @@ class TransferService(BaseService):
                     receiver_account_id=request.receiver_account_id,
                     message="Transaction PROCESSING",
                 )
+            
             transaction_id: UUID = uuid4()
-
             transaction = Transaction(
-                id=transaction_id,
+                transaction_id=transaction_id,
                 user_id=user_id,
+                idempotency_key=request.idempotency_key,
                 sender_account_id=request.sender_account_id,
                 receiver_account_id=request.receiver_account_id,
                 amount=request.amount,
                 currency=request.currency,
                 state=ProcessState.PROCESSING,
+                reference_id=request.reference_id,
+                reference_type=request.reference_type
             )
-
             await self.transaction_service.create(transaction, conn)
-
             try:
-                account_ids: list[UUID] = sorted(
-                    [request.sender_account_id, request.receiver_account_id]
-                )
-
-                await self.balance_service.lock_accounts(
-                    account_ids=account_ids,
-                    conn=conn,
-                )
-
                 sender_balance: int = await self.balance_service.update_balance(
                     account_id=request.sender_account_id,
                     delta=-request.amount,
@@ -96,6 +88,8 @@ class TransferService(BaseService):
                     delta=request.amount,
                     conn=conn,
                 )
+                
+                print()
                 await self.ledger_service.create_ledger_entry(
                     ledger_id=uuid4(),
                     account_id=request.sender_account_id,
@@ -139,17 +133,6 @@ class TransferService(BaseService):
 
                 return response
 
-            except Exception:
-                await self.transaction_service.update_state(
-                    transaction,
-                    ProcessState.FAILED,
-                    conn,
-                )
-
-                await self.idempotency_service.mark_failed(
-                    idempotency_key=request.idempotency_key,
-                    user_id=user_id,
-                    conn=conn,
-                )
-
-                raise
+            except Exception as e:
+                print(e)
+                raise 

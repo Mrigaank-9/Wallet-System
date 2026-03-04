@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 
 from schema.user_schema import (
     AddUserRequest, AddUserResponse,
-    removeUserRequest, removeUserResponse
+    RemoveUserRequest, RemoveUserResponse
 )
 from utils.password_manager import PasswordManager
 from exceptions.user_exceptions import UsernameAlreadyExists, EmailAlreadyExists, UserNotFound
@@ -22,9 +22,15 @@ class UserService(BaseService):
     async def addUser(self, user_details : AddUserRequest, conn: AsyncSession) -> AddUserResponse:        
         try:
             async with self.transaction_scope(conn):
+                password_hash = self.password_manager.hash(user_details.password)
                 user = User(
                     user_id=uuid.uuid4(),
-                    **user_details.model_dump(exclude_unset=True)
+                    password_hash=password_hash,
+                    email=user_details.email,
+                    username=user_details.username, 
+                    first_name=user_details.first_name,
+                    last_name=user_details.last_name,
+                    address=user_details.address
                 )
 
                 await self.user_repo.add_user(user, conn)
@@ -41,7 +47,7 @@ class UserService(BaseService):
         return AddUserResponse.model_validate(user)
 
 
-    async def deleteUser(self, user_details: removeUserRequest, conn: AsyncSession) -> removeUserResponse:
+    async def deleteUser(self, user_details: RemoveUserRequest, conn: AsyncSession) -> RemoveUserResponse:
         try: 
             async with self.transaction_scope(conn) as db:
                 await self.user_repo.delete_user(
@@ -51,5 +57,5 @@ class UserService(BaseService):
         except UserNotFound as e:
             raise e
         
-        return removeUserResponse(user_id=user_details.user_id)
+        return RemoveUserResponse(user_id=user_details.user_id)
     

@@ -14,6 +14,7 @@ class LedgerRepository(BaseRepo):
             raise ValueError("Ledger Not Defined")
         
         data = asdict(ledger)
+        data['type'] = data['type'].value
         data = {k: v for k, v in data.items() if v is not None}
         if not data:
             raise ValueError("Ledger Not Defined")

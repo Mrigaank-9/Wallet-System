@@ -16,8 +16,8 @@ class Account:
     user_id: UUID
     account_id: UUID
     account_number: str
-    status: AccountStatus = AccountStatus.ACTIVE
     currency: str
+    status: AccountStatus = AccountStatus.ACTIVE
     created_at: datetime = field(default_factory=utc_now)
     updated_at: datetime = field(default_factory=utc_now)
 

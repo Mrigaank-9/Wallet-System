@@ -18,7 +18,7 @@ class BalanceService:
         account_id: UUID,
         delta: int,
         conn: AsyncSession
-    ) -> None:
+    ) -> int:
 
         for attempt in range(self.MAX_RETRIES):
 
@@ -39,7 +39,7 @@ class BalanceService:
             )
 
             if success:
-                return
+                return new_amount
 
         # Only reaches here if all retries failed due to version mismatch
         raise ConcurrencyException("Too much contention")

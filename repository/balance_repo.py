@@ -1,11 +1,31 @@
+from dataclasses import asdict
 from uuid import UUID
+
 from sqlalchemy import text
 from sqlalchemy.ext.asyncio import AsyncSession
+
 from model.balance import Balance
 
 
 class BalanceRepo:
+    async def addBalance(self, balance: Balance, conn: AsyncSession) -> None:
+        query = text("""
+            INSERT INTO balances (
+                balance_id,
+                account_id,
+                version,
+                amount
+            )
+            VALUES (
+                :balance_id,
+                :account_id,
+                :version,
+                :amount
+            )
+        """)
 
+        await conn.execute(query, asdict(balance))
+    
     async def get_balance(
         self,
         account_id: UUID,

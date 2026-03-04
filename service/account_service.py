@@ -4,8 +4,10 @@ import logging
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from model.account import Account, AccountStatus
+from model.balance import Balance
 from service.base_service import BaseService
 from repository.account_repo import AccountRepo
+from repository.balance_repo import BalanceRepo
 from schema.account_schema import (
     AddAccountRequest, AddAccountResponse,
     GetAccountByAccountIdequest,GetAccountByAccountNameRequest, GetAccountResponse
@@ -13,28 +15,40 @@ from schema.account_schema import (
 from exceptions.account_exceptions import AccountNotFound
 
 class AccountService(BaseService):
-    def __init__(self, repo: AccountRepo) -> None:
+    def __init__(self, repo: AccountRepo, balance_repo: BalanceRepo) -> None:
         self.acc_repo = repo
         self.logger = logging.getLogger(self.__class__.__name__)
+        self.balance_repo = balance_repo
         
-    async def addAccount(self, account_details: AddAccountRequest, user_id: uuid.UUID, conn: AsyncSession) -> AddAccountResponse:
+    async def addAccount(self, account_details: AddAccountRequest, user_id: uuid.UUID, conn: AsyncSession):
         try:
             async with self.transaction_scope(conn) as db:
-                currency = account_details.currency
-                serial_id = await self.acc_repo.getCurrencySerial(currency, db)
-                account_number = f"{currency}_{serial_id}"
+
+                serial_id = await self.acc_repo.getCurrencySerial(account_details.currency, db)
+                account_number = f"{account_details.currency}_{serial_id}"
+
                 account = Account(
-                    user_id=user_id, 
+                    user_id=user_id,
                     account_id=uuid.uuid4(),
                     account_number=account_number,
                     currency=account_details.currency
                 )
-                
+
                 await self.acc_repo.addAccount(account, db)
+
+                balance = Balance(
+                    balance_id=uuid.uuid4(),
+                    account_id=account.account_id,
+                    version=0,
+                    amount=account_details.initial_amount or 0
+                )
+
+                await self.balance_repo.addBalance(balance, db)
+
         except Exception as e:
-            self.logger.critical(f"Exception Raised : {e}")
-            raise 
-        
+            self.logger.critical(f"Exception Raised: {e}")
+            raise
+
         return AddAccountResponse.model_validate(account)
     
     async def getAccountByAccountName(self, account_details: GetAccountByAccountNameRequest, user_id: uuid.UUID, conn: AsyncSession) -> GetAccountResponse:
@@ -62,7 +76,6 @@ class AccountService(BaseService):
         except Exception as e:
             self.logger.critical(f"Exception Raised : {e}")
             raise 
-                
         return GetAccountResponse.model_validate(account)
 
     

@@ -47,13 +47,14 @@ class IdempotencyService:
             )
 
         # Already success → return stored response
-        if existing.status == IdempodentStatus.SUCCESS:
+        if existing.status == IdempodentStatus.SUCCESS.value:
             raise IdempotencyAlreadyProcessed(existing.response)
 
         # Already processing → reject
         if existing.status == IdempodentStatus.PROCESSING:
             raise IdempotencyConflictException("Request still processing")
 
+        print(existing)
         # FAILED → allow retry (optional design choice)
         return existing
 
