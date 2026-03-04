@@ -1,6 +1,10 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Optional
 from enum import Enum
+from uuid import UUID
+from datetime import datetime
+
+from utils.datetime_util import utc_now
 
 class AccountStatus(Enum):
     ACTIVE = "ACTIVE"
@@ -9,10 +13,13 @@ class AccountStatus(Enum):
 
 @dataclass
 class Account:
-    user_id: int
-    status: AccountStatus
+    user_id: UUID
+    account_id: UUID
+    account_number: str
+    status: AccountStatus = AccountStatus.ACTIVE
     currency: str
-    account_id: Optional[int] = None
+    created_at: datetime = field(default_factory=utc_now)
+    updated_at: datetime = field(default_factory=utc_now)
 
     def __post_init__(self) : 
         if isinstance(self.status, str): 

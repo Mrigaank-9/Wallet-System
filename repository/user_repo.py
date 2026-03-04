@@ -7,7 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from model.user import User 
 from repository.base_repo import BaseRepo
 from utils.model_utils import map_to_dataclass
-from exceptions.UserExceptions import UserNotFound
+from exceptions.user_exceptions import UserNotFound
 
 
 class UserRepo(BaseRepo):
@@ -16,10 +16,11 @@ class UserRepo(BaseRepo):
     USER_FIELDS = {"user_id", "username", "email", "first_name", "last_name"}
 
     # Func to add the user in the table
-    async def add_user(self, user : User, conn: AsyncSession | None = None) -> User:
+    async def add_user(self, user : User, conn: AsyncSession) -> User:
         if not user:
             raise ValueError("No User Object Found") 
         data = asdict(user)
+        data = {k: v for k, v in data.items() if v is not None}
         if not data: 
             raise ValueError("No User to Add")
         columns = ', '.join(list(data.keys()))
@@ -30,12 +31,11 @@ class UserRepo(BaseRepo):
             VALUES ({placeholder})
         """)
 
-        async with self.transaction_scope(conn) as db: 
-            result = await db.execute(query, data)        
+        result = await conn.execute(query, data)        
         return user     
             
     # Func to delete the user in the table
-    async def delete_user(self, user_id: UUID, conn: AsyncSession | None = None) -> None:
+    async def delete_user(self, user_id: UUID, conn: AsyncSession) -> None:
         if not user_id:
             raise ValueError("Invalid User ID") 
         
@@ -44,15 +44,14 @@ class UserRepo(BaseRepo):
             WHERE user_id = :user_id
         """)
         
-        async with self.transaction_scope(conn) as db:
-            result = await db.execute(query, {
+        result = await conn.execute(query, {
                 "user_id" : user_id
             })
-            if result.rowcount == 0:
-                raise ValueError("User Not Found")
+        if result.rowcount == 0:
+            raise UserNotFound()
             
     # Func to Update the User   
-    async def update_user(self, user_id: UUID, user: User, conn : AsyncSession | None = None) -> None:
+    async def update_user(self, user_id: UUID, user: User, conn : AsyncSession) -> None:
         if not user:
             raise ValueError("No User Object Found") 
         data = asdict(user)
@@ -70,10 +69,9 @@ class UserRepo(BaseRepo):
         """)
         
         data['user_id'] = user_id
-        async with self.transaction_scope(conn) as db:
-            result = await db.execute(query, data)
-            if result.rowcount == 0:
-                raise ValueError("User not found")
+        result = await conn.execute(query, data)
+        if result.rowcount == 0:
+            raise ValueError("User not found")
     
     # generic function to get user based on field             
     async def get_user(self, field_name: str, field_value: str | UUID | None = None, conn: AsyncSession | None = None) -> User:
@@ -85,19 +83,18 @@ class UserRepo(BaseRepo):
             WHERE {field_name} = :value            
         """)
         
-        async with self.transaction_scope(conn) as db:
-            result = await db.execute(query, {
-                'value' : field_value
-            })
-            row = result.mappings().one_or_none()
-            if not row : 
-                return None
-            user = map_to_dataclass(User, row)
+        result = await conn.execute(query, {
+            'value' : field_value
+        })
+        row = result.mappings().one_or_none()
+        if not row : 
+            return None
+        user = map_to_dataclass(User, row)
         
         return user
     
     # function to get user based on id 
-    async def get_user_using_id(self, user_id: UUID, conn: AsyncSession | None = None) -> User:
+    async def get_user_using_id(self, user_id: UUID, conn: AsyncSession) -> User:
         if not user_id:
             raise ValueError("User ID not Provided")
         user=  await self.get_user('user_id', user_id, conn)
@@ -106,7 +103,7 @@ class UserRepo(BaseRepo):
         return None
         
     # function to get user based on username 
-    async def get_user_using_username(self, username:str , conn: AsyncSession | None = None) -> User:
+    async def get_user_using_username(self, username:str , conn: AsyncSession) -> User:
         if not username:
             raise ValueError("Username Not Provided")
         user =  await self.get_user('username', username, conn)
@@ -115,7 +112,7 @@ class UserRepo(BaseRepo):
         return user
     
     # function to get user based on email 
-    async def get_user_using_email(self, email: str, conn: AsyncSession | None = None) -> User:
+    async def get_user_using_email(self, email: str, conn: AsyncSession) -> User:
         if not email:
             raise ValueError("Email Not Provided")
         user = await self.get_user('email', email, conn)
@@ -124,7 +121,7 @@ class UserRepo(BaseRepo):
         return user
     
     # function to find user based on id if exists user else return None 
-    async def find_user_using_id(self, user_id: UUID, conn: AsyncSession | None = None) -> User:
+    async def find_user_using_id(self, user_id: UUID, conn: AsyncSession) -> User:
         if not user_id:
             raise ValueError("User ID not Provided")
         user=  await self.get_user('user_id', user_id, conn)
@@ -133,13 +130,13 @@ class UserRepo(BaseRepo):
         return None
         
     # function to find user based on username if exists user else return None 
-    async def find_user_using_username(self, username:str , conn: AsyncSession | None = None) -> User:
+    async def find_user_using_username(self, username:str , conn: AsyncSession) -> User:
         if not username:
             raise ValueError("Username Not Provided")
         return await self.get_user('username', username, conn)
     
     # function to find user based on email if exists user else return None 
-    async def find_user_using_email(self, email: str, conn: AsyncSession | None = None) -> User:
+    async def find_user_using_email(self, email: str, conn: AsyncSession) -> User:
         if not email:
             raise ValueError("Email Not Provided")
         return await self.get_user('email', email, conn)

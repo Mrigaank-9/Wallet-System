@@ -3,7 +3,7 @@ from dataclasses import dataclass, field
 from enum import Enum
 from typing import Optional
 
-
+from utils.datetime_util import utc_now
 from model.transaction import ProcessState
 
 class IdempodentStatus(Enum): 
@@ -20,5 +20,5 @@ class IdempotencyKey:
     status: ProcessState
     transaction_id: Optional[int] = None
     response: Optional[str] = None
-    created_at: datetime = field(default_factory=datetime.now())
-    updated_at: datetime = field(default_factory=datetime.now())
+    created_at: datetime = field(default_factory=utc_now)
+    updated_at: datetime = field(default_factory=utc_now)

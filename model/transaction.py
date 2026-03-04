@@ -1,8 +1,12 @@
 from dataclasses import dataclass, field
 from datetime import datetime
 from decimal import Decimal
-from typing import Optional
+from typing import Optional, Dict
 from enum import Enum
+from uuid import UUID
+
+
+from utils.datetime_util import utc_now
 
 class ProcessState(Enum):
     CREATED = "CREATED"
@@ -13,17 +17,18 @@ class ProcessState(Enum):
 @dataclass
 class Transaction:
     idempotency_key: str
-    sender_account_id: int
-    receiver_account_id: int
-    amount: int
+    user_id: UUID
+    sender_account_id: UUID
+    receiver_account_id: UUID
+    transaction_id: UUID
+    amount: int # least unit of curreny like paisa or cent
     currency: str
     reference_type: str
     reference_id: str
     state: ProcessState = ProcessState.CREATED
-    transaction_id: Optional[int] = None
-    metadata: Optional[dict] = None
-    created_at: datetime = field(default_factory=datetime.now())
-    updated_at: datetime = field(default_factory=datetime.now())
+    metadata: Optional[Dict] = None
+    created_at: datetime = field(default_factory=utc_now)
+    updated_at: datetime = field(default_factory=utc_now)
 
     def __post_init__(self):
         if self.amount <= Decimal("0"):

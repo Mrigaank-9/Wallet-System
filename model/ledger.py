@@ -3,6 +3,9 @@ from dataclasses import dataclass, field
 from typing import Optional
 from decimal import Decimal
 from enum import Enum
+from uuid import UUID
+
+from utils.datetime_util import utc_now
 
 class TransferType(Enum): 
     CREDIT = "CREDIT"
@@ -10,13 +13,13 @@ class TransferType(Enum):
 
 @dataclass
 class Ledger:
-    account_id: int
-    transaction_id: int
-    amount: int
+    ledger_id: UUID
+    account_id: UUID
+    transaction_id: UUID
+    amount: int  # stored in smallest currency unit (e.g. paisa, cents)
     type: TransferType
-    ledger_id: Optional[int] = None
-    balance_after: Optional[Decimal] = None
-    created_at: datetime = field(default_factory=datetime.now())
+    balance_after: int  # stored in smallest currency unit (e.g. paisa, cents)
+    created_at: datetime = field(default_factory=utc_now)
 
     def __post_init__(self):
         if isinstance(self.type, str) : 

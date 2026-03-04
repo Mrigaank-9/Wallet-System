@@ -10,7 +10,7 @@ from schema.user_schema import (
     removeUserRequest, removeUserResponse
 )
 from utils.password_manager import PasswordManager
-from exceptions.UserExceptions import UsernameAlreadyExists, EmailAlreadyExists
+from exceptions.user_exceptions import UsernameAlreadyExists, EmailAlreadyExists, UserNotFound
 from model.user import User
 from service.base_service import BaseService
 
@@ -39,3 +39,17 @@ class UserService(BaseService):
             else:
                 raise
         return AddUserResponse.model_validate(user)
+
+
+    async def deleteUser(self, user_details: removeUserRequest, conn: AsyncSession) -> removeUserResponse:
+        try: 
+            async with self.transaction_scope(conn) as db:
+                await self.user_repo.delete_user(
+                    user_id=user_details.user_id, 
+                    conn=db
+                )
+        except UserNotFound as e:
+            raise e
+        
+        return removeUserResponse(user_id=user_details.user_id)
+    
